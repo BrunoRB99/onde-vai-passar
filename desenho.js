@@ -23,18 +23,28 @@ function ajustar(txt, x, y, largura, max, min, cor = '#fff', alinhar = 'left') {
   escrever(t, x, y, cor, tam, alinhar);
 }
 
-// crossOrigin evita "contaminar" o canvas: escudo sem permissão falha e vira iniciais
-function carregar(url) {
+// Sempre com crossOrigin: imagem sem permissão falha, em vez de "contaminar" o canvas e travar o download
+function tentar(url) {
   return new Promise(ok => {
-    if (!url) return ok(null);
     const img = new Image();
     const fim = r => { clearTimeout(prazo); ok(r); };
-    const prazo = setTimeout(() => fim(null), 8000);
+    const prazo = setTimeout(() => fim(null), 6000);
     img.crossOrigin = 'anonymous';
     img.onload = () => fim(img);
     img.onerror = () => fim(null);
     img.src = url;
   });
+}
+// Tenta a origem; se falhar, usa o proxy público wsrv.nl, que entrega o escudo com permissão (CORS)
+const escudos = new Map(); // cada endereço é carregado uma vez só
+function carregar(url) {
+  if (!url) return Promise.resolve(null);
+  if (!escudos.has(url)) {
+    escudos.set(url, tentar(url).then(img => img || (/^https?:\/\//i.test(url)
+      ? tentar(`https://wsrv.nl/?url=${encodeURIComponent(url)}&w=160&h=160&fit=inside&output=png`)
+      : null)));
+  }
+  return escudos.get(url);
 }
 function escudo(img, nome, x, y) {
   const L = 76;

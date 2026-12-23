@@ -61,6 +61,7 @@ function desenhar(itens, imagens, numero, total) {
   });
   rodape(tela.height - 94);
   document.getElementById('imagens').append(tela);
+  criarBotao(tela, numero, total);
   return tela;
 }
 
@@ -79,13 +80,22 @@ async function gerar() {
   if (telas.some(t => t.height > MAXIMA)) avisos.push('Muitos jogos: a imagem ficou alta e o texto pode ficar pequeno. Considere gerar por esporte.');
   aviso.textContent = avisos.join(' ');
 
-  botao.textContent = telas.length > 1 ? 'Baixar imagens' : 'Baixar imagem';
-  botao.onclick = () => telas.forEach((tela, i) => setTimeout(() => tela.toBlob(blob => {
+}
+
+// Um botão por imagem: o navegador costuma bloquear o segundo download do mesmo clique
+function criarBotao(tela, numero, total) {
+  const b = document.createElement('button');
+  b.textContent = total > 1 ? `Baixar parte ${numero}` : 'Baixar imagem';
+  b.style.margin = '8px 0 24px';
+  b.onclick = () => tela.toBlob(blob => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `agenda-${data}${esporte ? '-' + normalizar(esporte).replace(/\s+/g, '-') : ''}${telas.length > 1 ? '-' + (i + 1) : ''}.png`;
+    const sufixo = esporte ? '-' + normalizar(esporte).replace(/\s+/g, '-') : '';
+    a.download = `agenda-${data}${sufixo}${total > 1 ? '-' + numero : ''}.png`;
     a.click();
-  }), i * 500));
-  botao.disabled = false;
+  });
+  const bloco = document.createElement('div');
+  bloco.append(b);
+  document.getElementById('imagens').append(bloco);
 }
 gerar().catch(() => aviso.textContent = 'Não foi possível gerar a agenda. Verifique a conexão e recarregue.');
