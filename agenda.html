@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Agenda em imagem — Onde Vai Passar</title>
+  <style>
+    body { margin: 0; padding: 12px; background: #000; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; text-align: center; }
+    canvas { width: 100%; max-width: 1600px; height: auto; }
+    button { font: inherit; font-weight: 700; padding: 12px 24px; border: 0; border-radius: 10px; background: #e85d04; color: #fff; }
+    button:disabled { opacity: .5; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div id="imagens"></div>
+  <p id="aviso" role="status">Carregando jogos…</p>
+  <button id="baixar" disabled>Baixar imagem</button>
+  <script src="app.js"></script>
+  <script src="comum.js"></script>
+  <script src="desenho.js"></script>
+  <script src="agenda.js"></script>
+</body>
+</html>
