@@ -80,7 +80,7 @@ function iconeEsporte(esporte) {
 function verificarStatusAutomatico() {
   const agora = new Date();
   const hoje = hojeStr();
-  const horaAtual = agora.getHours().toString().padStart(2, '0') + ':' + agora.getMinutes().toString().padStart(2, '0');
+  const horaAtual = agora.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
 
   getJogos(jogos => {
     let alterou = false;
@@ -91,16 +91,15 @@ function verificarStatusAutomatico() {
         alterou = true;
       }
     });
-    if (alterou) renderLista();
+    if (alterou) renderAdmin();
   });
 }
 
-// Verifica imediatamente ao carregar e depois a cada 60 segundos
-verificarStatusAutomatico();
-setInterval(() => {
+// Só o admin grava status no banco; a página pública calcula o selo no navegador
+if (document.getElementById('formJogo')) {
   verificarStatusAutomatico();
-  renderLista();
-}, 5000);
+  setInterval(verificarStatusAutomatico, 60000);
+}
 
 // =================== STATUS ===================
 const STATUS_LABELS = {
@@ -110,149 +109,9 @@ const STATUS_LABELS = {
   encerrado: { label: '✅ Encerrado', cls: 'status-encerrado'},
 };
 
-// =================== PÁGINA PÚBLICA ===================
-let abaAtiva = 'todos';
-let gruposAbertos = new Set();
-let dataSelecionada = hojeStr();
-
+// Data de hoje no fuso de Brasília (AAAA-MM-DD)
 function hojeStr() {
-  const d = new Date();
-  const ano = d.getFullYear();
-  const mes = String(d.getMonth() + 1).padStart(2, '0');
-  const dia = String(d.getDate()).padStart(2, '0');
-  return `${ano}-${mes}-${dia}`;
-}
-
-function mudarData(delta) {
-  const d = new Date(dataSelecionada + 'T12:00:00');
-  d.setDate(d.getDate() + delta);
-  const ano = d.getFullYear();
-  const mes = String(d.getMonth() + 1).padStart(2, '0');
-  const dia = String(d.getDate()).padStart(2, '0');
-  dataSelecionada = `${ano}-${mes}-${dia}`;
-  gruposAbertos.clear();
-  renderJogos();
-}
-
-function irParaHoje() {
-  dataSelecionada = hojeStr();
-  gruposAbertos.clear();
-  renderJogos();
-}
-
-function renderJogos() {
-  const container = document.getElementById('jogosContainer');
-  if (!container) return;
-
-    const dateEl = document.getElementById('headerDate');
-  if (dateEl) {
-    const d = new Date(dataSelecionada + 'T12:00:00');
-    const hoje = hojeStr();
-    const isHoje = dataSelecionada === hoje;
-    dateEl.innerHTML = `<span class="${isHoje ? 'header-date-hoje' : ''}">${d.toLocaleDateString('pt-BR', {
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-    })}</span>`;
-  }
-    const btnHoje = document.getElementById('btnHoje');
-  if (btnHoje) {
-    btnHoje.style.display = dataSelecionada !== hojeStr() ? 'inline-block' : 'none';
-  }
-
-  document.querySelectorAll('.aba').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.aba').forEach(b => b.classList.remove('ativa'));
-      btn.classList.add('ativa');
-      abaAtiva = btn.dataset.esporte;
-      gruposAbertos.clear();
-      renderLista();
-    });
-  });
-
-  renderLista();
-}
-
-function renderLista() {
-  const container = document.getElementById('jogosContainer');
-  if (!container) return;
-
-  getJogos(jogos => {
-    jogos = jogos.filter(j => j.data === dataSelecionada);
-
-    if (abaAtiva !== 'todos') {
-      jogos = jogos.filter(j => j.esporte === abaAtiva);
-    }
-
-    if (!jogos.length) {
-      container.innerHTML = `<div class="card empty-state"><span>📺</span><p>Nenhum jogo cadastrado.</p></div>`;
-      return;
-    }
-
-    const grupos = {};
-    jogos.sort((a, b) => a.horario.localeCompare(b.horario));
-    jogos.forEach(j => {
-      const key = j.campeonato + '||' + (j.rodada || '');
-      if (!grupos[key]) grupos[key] = { campeonato: j.campeonato, rodada: j.rodada, esporte: j.esporte, bandeira: j.bandeiraCampeonato || '', jogos: [] };
-      grupos[key].jogos.push(j);
-    });
-
-    if (abaAtiva === 'todos') {
-      Object.keys(grupos).forEach(k => gruposAbertos.add(k));
-    }
-
-    let html = '';
-    for (const [camp, grupo] of Object.entries(grupos)) {
-      const aberto = gruposAbertos.has(camp);
-      const campEscaped = camp.replace(/'/g, "\\'");
-
-      const jogosHtml = grupo.jogos.map(j => {
-        const canais = j.canais.split(',').map(c => c.trim()).filter(Boolean);
-        const st = STATUS_LABELS[j.status] || STATUS_LABELS.agendado;
-        const canaisHtml = canais.map(c => `<span class="canal-tag destaque">${c}</span>`).join('');
-        return `<div class="jogo-card ${j.status}">
-          <div class="jogo-hora">
-            <div class="hora">${j.horario}</div>
-            <span class="status-dot ${st.cls}"></span>
-          </div>
-          <div class="jogo-info">
-            <div class="jogo-times">
-              ${j.logoMandante ? `<img class="escudo" src="${j.logoMandante}" alt="${j.mandante}" onerror="this.style.display='none'">` : ''}
-              ${j.mandante} <span class="vs">x</span> ${j.visitante}
-              ${j.logoVisitante ? `<img class="escudo" src="${j.logoVisitante}" alt="${j.visitante}" onerror="this.style.display='none'">` : ''}
-            </div>
-            <div class="jogo-canais-pub">${canaisHtml}</div>
-          </div>
-          <div class="jogo-status-col">
-            <span class="status-badge ${st.cls}">${st.label}</span>
-          </div>
-        </div>`;
-      }).join('');
-
-      html += `<div class="grupo-campeonato card">
-        <div class="grupo-header" onclick="toggleGrupo('${campEscaped}')">
-          <div class="grupo-header-left">
-            <span class="camp-nome">${grupo.bandeira || iconeEsporte(grupo.esporte)} ${grupo.campeonato}</span>
-            ${grupo.rodada ? `<span class="camp-rodada">${grupo.rodada}</span>` : ''}
-            <span class="camp-count">${grupo.jogos.length} jogo${grupo.jogos.length > 1 ? 's' : ''}</span>
-          </div>
-          <span class="grupo-chevron ${aberto ? 'aberto' : ''}">▼</span>
-        </div>
-        <div class="grupo-jogos ${aberto ? 'aberto' : ''}">
-          ${jogosHtml}
-        </div>
-      </div>`;
-    }
-
-    container.innerHTML = html;
-  });
-}
-
-function toggleGrupo(camp) {
-  if (gruposAbertos.has(camp)) {
-    gruposAbertos.delete(camp);
-  } else {
-    gruposAbertos.add(camp);
-  }
-  renderLista();
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 }
 
 // =================== MODO LOTE ===================

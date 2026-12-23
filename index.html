@@ -10,19 +10,13 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 
 </head>
-</head>
 <body>
   <header class="header">
     <div class="header-inner">
       <span class="header-icon">📺</span>
       <h1>Onde Vai Passar?</h1>
     </div>
-    <div class="header-date-nav">
-  <button class="nav-data-btn" onclick="mudarData(-1)">&#8592;</button>
-  <span id="headerDate"></span>
-  <button class="nav-data-btn" onclick="mudarData(1)">&#8594;</button>
-  <button class="btn-hoje" id="btnHoje" onclick="irParaHoje()" style="display:none;">Hoje</button>
-</div>
+    <div class="header-date" id="headerDate"></div>
   </header>
 
   <nav class="abas-container">
@@ -36,17 +30,18 @@
   </nav>
 
   <main class="container">
-    <div id="jogosContainer"></div>
+    <input type="search" id="busca" placeholder="Buscar time" aria-label="Buscar time">
+    <div class="datas">
+      <button id="btnHoje">Hoje</button>
+      <button id="btnAmanha">Amanhã</button>
+      <select id="outraData" aria-label="Outras datas"></select>
+    </div>
+    <label class="so-meus" id="soMeusBox" hidden><input type="checkbox" id="soMeus"> Só meus times</label>
+    <div id="jogosContainer"><p class="empty-msg">Carregando jogos…</p></div>
+    <div id="aviso" role="status" hidden></div>
   </main>
 
   <script src="app.js"></script>
-  <script>
-  verificarStatusAutomatico(); // 1º atualiza os status no localStorage
-  renderJogos();               // 2º renderiza com os dados já corretos
-  setInterval(() => {
-    verificarStatusAutomatico();
-    renderLista();
-  }, 5000);
-</script>
+  <script src="publico.js"></script>
 </body>
 </html>
