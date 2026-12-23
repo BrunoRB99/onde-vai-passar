@@ -1,6 +1,6 @@
 // Guarda só a "casca" do site. Dados do Firebase nunca passam por este cache.
-const CACHE = 'ovp-casca-v1';
-const CASCA = ['./', 'index.html', 'style.css', 'app.js', 'publico.js', 'pwa.js', 'manifest.webmanifest',
+const CACHE = 'ovp-casca-v2';
+const CASCA = ['./', 'index.html', 'style.css', 'app.js', 'comum.js', 'publico.js', 'pwa.js', 'manifest.webmanifest',
   'icone-192.png', 'icone-512.png', 'icone-maskable-512.png', 'apple-touch-icon.png'];
 const URLS = CASCA.map(c => new URL(c, self.location).href);
 
