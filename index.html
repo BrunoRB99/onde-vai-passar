@@ -4,6 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Onde Vai Passar?</title>
+  <meta name="theme-color" content="#0f172a" />
+  <script>
+    // Aplica o tema antes da primeira pintura: escolha salva ou preferência do aparelho
+    (function () {
+      var t; try { t = localStorage.getItem('ovp-tema'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#ffffff' : '#0f172a';
+    })();
+  </script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icone-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Onde Vai Passar" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="stylesheet" href="style.css" />
     <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -15,6 +32,8 @@
     <div class="header-inner">
       <span class="header-icon">📺</span>
       <h1>Onde Vai Passar?</h1>
+      <button class="btn-topo" id="btnInstalar" hidden>Instalar aplicativo</button>
+      <button class="btn-topo" id="btnTema"></button>
     </div>
     <div class="header-date" id="headerDate"></div>
   </header>
@@ -30,6 +49,10 @@
   </nav>
 
   <main class="container">
+    <div class="card empty-state" id="offline" hidden>
+      <p>Você está sem conexão. A agenda muda todo dia e precisa de internet para aparecer.</p>
+      <button class="btn-topo" onclick="location.reload()">Tentar de novo</button>
+    </div>
     <input type="search" id="busca" placeholder="Buscar time" aria-label="Buscar time">
     <div class="datas">
       <button id="btnHoje">Hoje</button>
@@ -43,5 +66,6 @@
 
   <script src="app.js"></script>
   <script src="publico.js"></script>
+  <script src="pwa.js"></script>
 </body>
 </html>

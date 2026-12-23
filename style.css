@@ -633,3 +633,22 @@ body {
 .acoes-jogo summary, .acoes-jogo button, .acoes-jogo a, .limpar { display: inline-block; background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 7px 10px; cursor: pointer; text-decoration: none; }
 .acoes-jogo details a { margin: 6px 6px 0 0; }
 #aviso { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: #fff; padding: 10px 18px; border-radius: 20px; z-index: 200; }
+
+/* ===== Botões do topo e aviso sem conexão ===== */
+.btn-topo { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 6px 10px; min-height: 36px; font-size: .8rem; cursor: pointer; }
+.sem-conexao .abas-container, .sem-conexao main > :not(#offline) { display: none !important; }
+.escudo { filter: drop-shadow(0 0 1px rgba(255,255,255,.6)); }
+.selo { border: 1px solid rgba(128,128,128,.4); }
+
+/* ===== Tema claro (o admin não define data-theme e continua escuro) ===== */
+:root[data-theme="light"] { color-scheme: light; --bg: #f3f5f8; --bg2: #fff; --card: #fff; --border: #d5dbe3; --accent2: #b34700; --text: #17202e; --text-muted: #526075; --shadow: 0 2px 8px rgba(15,23,42,.08); }
+:root[data-theme="dark"] { color-scheme: dark; }
+[data-theme="light"] .header { background: #fff; }
+[data-theme="light"] .header h1 { background: none; -webkit-text-fill-color: var(--text); }
+[data-theme="light"] :is(.card h2, .secao-titulo, .camp-nome, .jogo-times, .jogo-hora .hora) { color: var(--text); }
+[data-theme="light"] :is(.camp-rodada, .camp-count, .grupo-header:hover) { background: #eef1f5; }
+[data-theme="light"] .escudo { filter: drop-shadow(0 0 1px rgba(0,0,0,.6)); }
+[data-theme="light"] .estrela[aria-pressed="true"] { color: #b45309; }
+[data-theme="light"] .status-pausado { color: #92400e; }
+[data-theme="light"] .status-encerrado { color: #166534; }
+[data-theme="light"] .jogo-card.encerrado { opacity: .75; }
