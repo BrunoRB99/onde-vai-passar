@@ -36,20 +36,48 @@
     el('btnInstalar').hidden = !!instalado;
   });
   addEventListener('appinstalled', () => el('btnInstalar').hidden = true);
+  // Instruções dentro da página: navegadores internos podem bloquear alert()
+  function instruir(texto) {
+    let caixa = el('instrucoes');
+    if (!caixa) {
+      caixa = document.createElement('div');
+      caixa.id = 'instrucoes';
+      caixa.className = 'card';
+      document.querySelector('main').prepend(caixa);
+    }
+    const link = location.origin + location.pathname;
+    const android = /android/i.test(navigator.userAgent);
+    const intent = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end';
+    caixa.innerHTML = `<p>${texto}</p>
+      <input readonly value="${link}" aria-label="Link do site" style="width:100%;margin:10px 0;padding:10px">
+      <button class="btn-topo" data-copiar>Copiar link</button>
+      ${noX && android ? `<a class="btn-topo" style="display:inline-block;text-decoration:none" href="${intent}">Abrir no Chrome</a>` : ''}
+      <button class="btn-topo" data-fechar>Fechar</button>`;
+    caixa.querySelector('[data-fechar]').onclick = () => caixa.remove();
+    caixa.querySelector('[data-copiar]').onclick = async ev => {
+      const botao = ev.target;
+      try {
+        await navigator.clipboard.writeText(link);
+        botao.textContent = 'Copiado';
+      } catch (e) {
+        caixa.querySelector('input').select();
+        botao.textContent = document.execCommand('copy') ? 'Copiado' : 'Segure o link para copiar';
+      }
+    };
+    caixa.scrollIntoView({ block: 'center' });
+  }
+
   el('btnInstalar').onclick = () => {
     if (convite) {
       convite.prompt();
       convite = null;
       el('btnInstalar').hidden = true;
-    } else if (noX && !ios) {
-      // Android: pede para abrir a mesma página no Chrome
-      location.href = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end';
     } else if (noX) {
-      alert('Dentro do X não dá para instalar. Abra esta página no Safari pelo menu do navegador do X, toque em Compartilhar e depois em Adicionar à Tela de Início.');
+      instruir(`Dentro do X não dá para instalar. Copie o link, abra o ${ios ? 'Safari' : 'Chrome'}, cole na barra de endereço e instale por lá.`);
     } else if (chromeIos) {
-      alert('No Chrome, toque em Compartilhar (na barra de endereço) e depois em Adicionar à Tela de Início.');
+      instruir('No Chrome, toque em Compartilhar (na barra de endereço) e depois em Adicionar à Tela de Início.');
     } else {
-      alert('No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Se você abriu por outro aplicativo, abra primeiro no Safari.');
+      instruir('No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Se você abriu por outro aplicativo, copie o link e abra no Safari.');
     }
   };
 
