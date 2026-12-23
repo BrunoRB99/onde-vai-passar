@@ -75,14 +75,6 @@ function linkGoogle(j) {
   return 'https://calendar.google.com/calendar/render?' + new URLSearchParams(
     { action: 'TEMPLATE', text: e.titulo, dates: `${e.ini}/${e.fim}`, details: e.descricao, location: e.local });
 }
-function arquivoIcs(j) {
-  const e = evento(j);
-  const t = s => s.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Onde Vai Passar//PT-BR', 'BEGIN:VEVENT',
-    `UID:${j.id}@onde-vai-passar`, `DTSTAMP:${dataUtc(Date.now())}`, `DTSTART:${e.ini}`, `DTEND:${e.fim}`,
-    `SUMMARY:${t(e.titulo)}`, `DESCRIPTION:${t(e.descricao)}`, `LOCATION:${t(e.local)}`,
-    'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
-}
 function textoCompartilhar(j) {
   const dia = j.data === hojeStr() ? 'Hoje' : j.data === amanhaStr() ? 'Amanhã' : j.data.split('-').reverse().slice(0, 2).join('/');
   const canais = listaCanais(j).map((c, i) => {
@@ -119,8 +111,7 @@ function cartao(j, marcar) {
       <div class="jogo-times">${time(j.mandante, j.logoMandante)} <span class="vs">x</span> ${time(j.visitante, j.logoVisitante)}</div>
       <div class="jogo-canais-pub">${listaCanais(j).map(seloCanal).join('')}</div>
       <div class="acoes-jogo">
-        <details><summary>Adicionar à agenda</summary>
-          <a href="${esc(linkGoogle(j))}" target="_blank" rel="noopener">Google Agenda</a><a href="#" data-ics="${esc(j.id)}">Baixar .ics</a></details>
+        <a href="${esc(linkGoogle(j))}" target="_blank" rel="noopener">Adicionar à agenda</a>
         <div><button data-share="${esc(j.id)}">Compartilhar</button></div>
       </div>
     </div></div>`;
@@ -159,9 +150,12 @@ function renderNavegacao() {
   $('btnHoje').classList.toggle('ativa', data === hojeStr());
   $('btnAmanha').classList.toggle('ativa', data === amanhaStr());
   const outra = data !== hojeStr() && data !== amanhaStr();
-  const datas = [...new Set(jogosTodos.map(j => j.data).concat(outra ? data : []).filter(Boolean))].sort();
-  $('outraData').innerHTML = '<option value="">Outras datas</option>' +
-    datas.map(d => `<option value="${esc(d)}">${rotulo(d)}</option>`).join('');
+  const proximos = [2, 3, 4, 5, 6, 7, 8].map(n => new Date(Date.parse(hojeStr() + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10));
+  const comJogos = jogosTodos.map(j => j.data).concat(outra ? data : []);
+  const futuras = [...new Set(proximos.concat(comJogos.filter(d => d > amanhaStr())))].sort();
+  const passadas = [...new Set(comJogos.filter(d => d < hojeStr()))].sort().reverse();
+  const opcoes = (titulo, datas) => datas.length ? `<optgroup label="${titulo}">${datas.map(d => `<option value="${esc(d)}">${rotulo(d)}</option>`).join('')}</optgroup>` : '';
+  $('outraData').innerHTML = '<option value="">Outras datas</option>' + opcoes('Próximos dias', futuras) + opcoes('Anteriores', passadas);
   $('outraData').value = outra ? data : '';
   $('outraData').classList.toggle('ativa', outra);
 }
@@ -214,18 +208,11 @@ function iniciar() {
     renderLista();
   });
   $('jogosContainer').onclick = ev => {
-    const el = ev.target.closest('[data-fav],[data-share],[data-ics],[data-grupo],[data-limpar]');
+    const el = ev.target.closest('[data-fav],[data-share],[data-grupo],[data-limpar]');
     if (!el) return;
     const d = el.dataset;
-    const jogo = () => jogosTodos.find(j => j.id === (d.share || d.ics));
+    const jogo = () => jogosTodos.find(j => j.id === d.share);
     if (d.share) return compartilhar(jogo());
-    if (d.ics) {
-      ev.preventDefault();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([arquivoIcs(jogo())], { type: 'text/calendar' }));
-      a.download = 'jogo.ics';
-      return a.click();
-    }
     if (d.fav) {
       const nome = normalizar(d.fav);
       favoritos.has(nome) ? favoritos.delete(nome) : favoritos.add(nome);
@@ -243,6 +230,6 @@ function iniciar() {
     jogosTodos = Object.values(snap.val() || {}).filter(j => j && j.data && j.horario);
     renderLista();
   });
-  setInterval(() => { if (!document.querySelector('details[open]')) renderLista(); }, 60000);
+  setInterval(() => { renderLista(); }, 60000);
 }
 iniciar();
