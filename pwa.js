@@ -26,7 +26,10 @@
   const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let convite = null;
-  el('btnInstalar').hidden = !(ios && !instalado);
+  // Navegador interno do X: não instala aplicativos
+  const noX = /TwitterAndroid|Twitter for i(Phone|Pad)/i.test(navigator.userAgent);
+  const chromeIos = /CriOS/.test(navigator.userAgent);
+  el('btnInstalar').hidden = !!instalado || !(ios || noX);
   addEventListener('beforeinstallprompt', ev => {
     ev.preventDefault();
     convite = ev;
@@ -34,10 +37,20 @@
   });
   addEventListener('appinstalled', () => el('btnInstalar').hidden = true);
   el('btnInstalar').onclick = () => {
-    if (!convite) return alert('No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início');
-    convite.prompt();
-    convite = null;
-    el('btnInstalar').hidden = true;
+    if (convite) {
+      convite.prompt();
+      convite = null;
+      el('btnInstalar').hidden = true;
+    } else if (noX && !ios) {
+      // Android: pede para abrir a mesma página no Chrome
+      location.href = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end';
+    } else if (noX) {
+      alert('Dentro do X não dá para instalar. Abra esta página no Safari pelo menu do navegador do X, toque em Compartilhar e depois em Adicionar à Tela de Início.');
+    } else if (chromeIos) {
+      alert('No Chrome, toque em Compartilhar (na barra de endereço) e depois em Adicionar à Tela de Início.');
+    } else {
+      alert('No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Se você abriu por outro aplicativo, abra primeiro no Safari.');
+    }
   };
 
   // ---------- Sem conexão: esconde a agenda ----------
