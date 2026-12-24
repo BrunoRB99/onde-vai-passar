@@ -44,7 +44,7 @@ function emojisDoGrupo(j) {
 }
 // O Windows não desenha bandeiras em emoji (mostra letras): usa o desenho do Twemoji (CC-BY 4.0)
 function urlEmoji(e) {
-  if (!/\p{Regional_Indicator}|\u{1F3F4}/u.test(e)) return null; // só bandeiras; o resto usa o emoji do aparelho
+  if (!/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(e)) return null;
   const codigo = [...e].map(c => c.codePointAt(0).toString(16)).filter(c => c !== 'fe0f').join('-');
   return `https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/${codigo}.png`;
 }
