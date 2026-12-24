@@ -660,3 +660,11 @@ body {
 .recolhivel > div { overflow: hidden; min-height: 0; }
 .destaques.recolhido .recolhivel { grid-template-rows: 0fr; visibility: hidden; }
 .emoji { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+
+/* ===== Celular: um time por linha ===== */
+@media (max-width: 600px) {
+  .jogo-times .time { display: flex; align-items: center; }
+  .jogo-times .estrela, .jogo-times .escudo { flex-shrink: 0; }
+  .jogo-times .nome { min-width: 0; overflow-wrap: anywhere; }
+  .jogo-times .fim { white-space: nowrap; }
+}

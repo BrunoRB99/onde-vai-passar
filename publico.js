@@ -86,15 +86,22 @@ async function compartilhar(j) {
 }
 
 // ---------- Montagem da tela ----------
+// A última palavra e o "x" ficam juntos, para o "x" nunca sobrar sozinho numa linha no celular
+function nomeComX(nome, vs) {
+  if (!vs) return esc(nome);
+  const palavras = String(nome || '').split(' '), ultima = palavras.pop();
+  return esc(palavras.join(' ')) + (palavras.length ? ' ' : '') + `<span class="fim">${esc(ultima)}${vs}</span>`;
+}
+
 function cartao(j, marcar) {
   const s = situacao(j);
-  const time = (nome, logo) => `<button class="estrela" data-fav="${esc(nome)}" aria-pressed="${favoritos.has(normalizar(nome))}" aria-label="Favoritar ${esc(nome)}">${favoritos.has(normalizar(nome)) ? '★' : '☆'}</button>` +
-    (logo ? `<img class="escudo" src="${esc(logo)}" alt="" onerror="this.remove()">` : '') + esc(nome);
+  const time = (nome, logo, vs = '') => `<span class="time"><button class="estrela" data-fav="${esc(nome)}" aria-pressed="${favoritos.has(normalizar(nome))}" aria-label="Favoritar ${esc(nome)}">${favoritos.has(normalizar(nome)) ? '★' : '☆'}</button>` +
+    (logo ? `<img class="escudo" src="${esc(logo)}" alt="" onerror="this.remove()">` : '') + `<span class="nome">${nomeComX(nome, vs)}</span></span>`;
   return `<div class="jogo-card ${s} ${marcar ? 'eh-destaque' : ''}">
     <div class="jogo-hora"><div class="hora">${esc(j.horario)}</div>${SELOS_STATUS[s] ? `<span class="status-badge status-${s}">${SELOS_STATUS[s]}</span>` : ''}</div>
     <div class="jogo-info">
       ${marcar ? '<div class="marca-destaque">Destaque do dia</div>' : ''}
-      <div class="jogo-times">${time(j.mandante, j.logoMandante)} <span class="vs">x</span> ${time(j.visitante, j.logoVisitante)}</div>
+      <div class="jogo-times">${time(j.mandante, j.logoMandante, ' <span class="vs">x</span>')} ${time(j.visitante, j.logoVisitante)}</div>
       <div class="jogo-canais-pub">${listaCanais(j).map(seloCanal).join('')}</div>
       <div class="acoes-jogo">
         <a href="${esc(linkGoogle(j))}" target="_blank" rel="noopener">Adicionar à agenda</a>
