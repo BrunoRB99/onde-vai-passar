@@ -34,3 +34,17 @@ function selecionarDestaques(jogos) {
     .sort((a, b) => pontos(b) - pontos(a) || inicio(a) - inicio(b))
     .slice(0, 5).sort((a, b) => inicio(a) - inicio(b));
 }
+
+// ---------- Cabeçalho dos campeonatos: bandeira + bola ----------
+const BOLAS = { 'futebol': '⚽', 'basquete': '🏀', 'futebol americano': '🏈', 'volei': '🏐' };
+const bolaDoEsporte = esporte => BOLAS[normalizar(esporte)] || '';
+function emojisDoGrupo(j) {
+  const bandeira = String(j.bandeiraCampeonato || '').trim(), bola = bolaDoEsporte(j.esporte);
+  return [bandeira !== bola && bandeira, bola].filter(Boolean);
+}
+// O Windows não desenha bandeiras em emoji (mostra letras): usa o desenho do Twemoji (CC-BY 4.0)
+function urlEmoji(e) {
+  if (!/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(e)) return null;
+  const codigo = [...e].map(c => c.codePointAt(0).toString(16)).filter(c => c !== 'fe0f').join('-');
+  return `https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/${codigo}.png`;
+}

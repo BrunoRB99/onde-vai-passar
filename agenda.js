@@ -14,7 +14,7 @@ function montarItens(jogos) {
     grupos.get(chave).push(j);
   });
   return [...grupos.values()].flatMap(lista => [
-    { titulo: [lista[0].campeonato, lista[0].rodada].filter(Boolean).join(' • ') },
+    { esporte: lista[0].esporte, bandeiraCampeonato: lista[0].bandeiraCampeonato, titulo: [lista[0].campeonato, lista[0].rodada].filter(Boolean).join(' • ') },
     ...lista.map(jogo => ({ jogo }))
   ]);
 }
@@ -29,7 +29,7 @@ function dividir(itens) {
     if (!item.jogo) grupo = item;
     // nunca deixa um cabeçalho sozinho no fim da primeira imagem
     if (!i || !itens[i - 1].jogo) return;
-    const resto = item.jogo ? [{ titulo: grupo.titulo + ' (continuação)' }, ...itens.slice(i)] : itens.slice(i);
+    const resto = item.jogo ? [{ ...grupo, titulo: grupo.titulo + ' (continuação)' }, ...itens.slice(i)] : itens.slice(i);
     const partes = [itens.slice(0, i), resto];
     opcoes.push({ partes, entreGrupos: !item.jogo, maior: Math.max(...partes.map(altura)) });
   });
@@ -39,7 +39,7 @@ function dividir(itens) {
   return (limpo && limpo.maior <= limite ? limpo : melhor(opcoes)).partes;
 }
 
-function desenhar(itens, imagens, numero, total) {
+function desenhar(itens, imagens, emojis, numero, total) {
   const tela = document.createElement('canvas');
   tela.width = 1600;
   tela.height = TOPO + BASE + (altura(itens) || 300);
@@ -55,7 +55,19 @@ function desenhar(itens, imagens, numero, total) {
       linha(item.jogo, imagens.get(item.jogo), y, ALT_JOGO - 10);
       y += ALT_JOGO;
     } else {
-      ajustar(item.titulo, 40, y + 38, 1520, 40, 28, '#ff6b35');
+      // Bandeira e bola: imagem do emoji; se não carregar, o próprio emoji em texto
+      let x = 40;
+      emojisDoGrupo(item).forEach(e => {
+        const img = emojis.get(e);
+        if (img) ctx.drawImage(img, x, y + 16, 44, 44);
+        else {
+          ctx.font = "40px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
+          ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(e, x, y + 38, 52);
+        }
+        x += 58;
+      });
+      ajustar(item.titulo, x, y + 38, 1560 - x, 40, 28, '#ff6b35');
       y += ALT_GRUPO;
     }
   });
@@ -71,8 +83,10 @@ async function gerar() {
     (!esporte || normalizar(j.esporte) === normalizar(esporte)));
   const imagens = new Map(await Promise.all(jogos.map(async j =>
     [j, await Promise.all([carregar(j.logoMandante), carregar(j.logoVisitante)])])));
+  const emojis = new Map(await Promise.all([...new Set(jogos.flatMap(emojisDoGrupo))]
+    .map(async e => [e, await carregar(urlEmoji(e))])));
   const partes = dividir(montarItens(jogos));
-  const telas = partes.map((p, i) => desenhar(p, imagens, i + 1, partes.length));
+  const telas = partes.map((p, i) => desenhar(p, imagens, emojis, i + 1, partes.length));
 
   const falhas = [...new Set(jogos.flatMap(j => [j.logoMandante && !imagens.get(j)[0] && j.mandante,
     j.logoVisitante && !imagens.get(j)[1] && j.visitante]).filter(Boolean))];

@@ -652,3 +652,11 @@ body {
 [data-theme="light"] .status-pausado { color: #92400e; }
 [data-theme="light"] .status-encerrado { color: #166534; }
 [data-theme="light"] .jogo-card.encerrado { opacity: .75; }
+
+/* ===== Destaques recolhíveis e emojis do cabeçalho ===== */
+.destaques .secao-titulo button { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.destaques .secao-titulo button:focus-visible { outline: 2px solid var(--accent); border-radius: 8px; }
+.recolhivel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s, visibility .3s; }
+.recolhivel > div { overflow: hidden; min-height: 0; }
+.destaques.recolhido .recolhivel { grid-template-rows: 0fr; visibility: hidden; }
+.emoji { width: 1.15em; height: 1.15em; vertical-align: -.2em; }

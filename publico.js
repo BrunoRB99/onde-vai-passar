@@ -14,6 +14,25 @@ let favoritos = new Set();
 try { favoritos = new Set(JSON.parse(localStorage.getItem('ovp-favoritos')) || []); } catch (e) {}
 const ehFavorito = j => favoritos.has(normalizar(j.mandante)) || favoritos.has(normalizar(j.visitante));
 
+// ---------- Destaques recolhíveis ----------
+let recolhido = false;
+try { recolhido = localStorage.getItem('ovp-destaques-recolhidos') === '1'; } catch (e) {}
+function secaoDestaques(lista) {
+  if (!lista.length) return '';
+  return `<section class="destaques ${recolhido ? 'recolhido' : ''}">
+    <h2 class="secao-titulo"><button data-recolher aria-expanded="${!recolhido}" aria-controls="listaDestaques">⭐ Destaques <span aria-hidden="true">${recolhido ? '▸' : '▾'}</span></button></h2>
+    <div class="recolhivel" id="listaDestaques"><div>${lista.map(j => cartao(j)).join('')}</div></div></section>`;
+}
+function alternarDestaques(botao) {
+  recolhido = !recolhido;
+  try { localStorage.setItem('ovp-destaques-recolhidos', recolhido ? '1' : '0'); } catch (e) {}
+  // Só troca a classe (sem redesenhar), para a transição aparecer
+  botao.closest('section').classList.toggle('recolhido', recolhido);
+  botao.setAttribute('aria-expanded', !recolhido);
+  botao.querySelector('span').textContent = recolhido ? '▸' : '▾';
+}
+const emojiHtml = e => (urlEmoji(e) ? `<img class="emoji" src="${urlEmoji(e)}" alt="${esc(e)}" onerror="this.replaceWith(this.alt)">` : esc(e)) + ' ';
+
 // ---------- Status ----------
 function situacao(j, agora = Date.now()) {
   if (j.status === 'encerrado' || j.status === 'pausado') return j.status;
@@ -84,12 +103,12 @@ function cartao(j, marcar) {
     </div></div>`;
 }
 
-// Agrupa por campeonato e rodada; os encerrados formam grupos no fim da lista
+// Agrupa por campeonato e rodada; encerrados ficam no próprio grupo, na ordem de horário
 function grupos(jogos, abrirTudo, emDestaque) {
   const mapa = new Map();
-  [...jogos].sort((a, b) => (situacao(a) === 'encerrado') - (situacao(b) === 'encerrado') || inicio(a) - inicio(b))
+  [...jogos].sort((a, b) => inicio(a) - inicio(b))
     .forEach(j => {
-      const chave = [situacao(j) === 'encerrado', j.campeonato, j.rodada].join('|');
+      const chave = [j.campeonato, j.rodada].join('|');
       if (!mapa.has(chave)) mapa.set(chave, []);
       mapa.get(chave).push(j);
     });
@@ -100,7 +119,7 @@ function grupos(jogos, abrirTudo, emDestaque) {
     return `<div class="grupo-campeonato card">
       <div class="grupo-header" data-grupo="${esc(chave)}">
         <div class="grupo-header-left">
-          <span class="camp-nome">${esc(g.bandeiraCampeonato || iconeEsporte(g.esporte))} ${esc(g.campeonato)}</span>
+          <span class="camp-nome">${emojisDoGrupo(g).map(emojiHtml).join('')}${esc(g.campeonato)}</span>
           ${g.rodada ? `<span class="camp-rodada">${esc(g.rodada)}</span>` : ''}
           <span class="camp-count">${lista.length} jogo${lista.length > 1 ? 's' : ''}</span>
         </div><span class="grupo-chevron ${aberto ? 'aberto' : ''}">▼</span>
@@ -147,7 +166,7 @@ function renderLista() {
   const top = filtrando ? [] : destaques(jogos);
   const meus = filtrando ? [] : jogos.filter(ehFavorito).sort((a, b) => inicio(a) - inicio(b));
   const secao = (titulo, lista) => lista.length ? `<section><h2 class="secao-titulo">${titulo}</h2>${lista.map(j => cartao(j)).join('')}</section>` : '';
-  $('jogosContainer').innerHTML = secao('Meus times', meus) + secao('Destaques', top) +
+  $('jogosContainer').innerHTML = secao('Meus times', meus) + secaoDestaques(top) +
     (top.length || meus.length ? '<h2 class="secao-titulo">Todos os jogos</h2>' : '') +
     grupos(jogos, filtrando, new Set(top.map(j => j.id)));
 }
@@ -175,9 +194,10 @@ function iniciar() {
     renderLista();
   });
   $('jogosContainer').onclick = ev => {
-    const el = ev.target.closest('[data-fav],[data-share],[data-grupo],[data-limpar]');
+    const el = ev.target.closest('[data-fav],[data-share],[data-grupo],[data-limpar],[data-recolher]');
     if (!el) return;
     const d = el.dataset;
+    if ('recolher' in d) return alternarDestaques(el);
     const jogo = () => jogosTodos.find(j => j.id === d.share);
     if (d.share) return compartilhar(jogo());
     if (d.fav) {

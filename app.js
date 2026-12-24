@@ -62,19 +62,6 @@ function formatarRodada(valor) {
   return valor;
 }
 
-function iconeEsporte(esporte) {
-  if (!esporte) return '';
-  const nome = esporte.toLowerCase();
-  if (nome.includes('futebol americano')) return '🏈';
-  if (nome.includes('futebol')) return '⚽';
-  if (nome.includes('vôlei') || nome.includes('volei')) return '🏐';
-  if (nome.includes('basquete') || nome.includes('basketball')) return '🏀';
-  if (nome.includes('tênis') || nome.includes('tenis')) return '🎾';
-  if (nome.includes('natação') || nome.includes('natacao')) return '🏊';
-  if (nome.includes('nfl')) return '🏈';
-  if (nome.includes('nba')) return '🏀';
-  return '';
-}
 
 // =================== AUTO STATUS ===================
 function verificarStatusAutomatico() {
