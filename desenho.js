@@ -87,5 +87,5 @@ function linha(j, imgs, y, alt) {
 
 function rodape(y) {
   caixa(0, y, 1600, 94, '#e85d04', 0);
-  escrever('Agenda completa: brunorb99.github.io/onde-vai-passar', 800, y + 48, '#fff', 46, 'center');
+  escrever('Agenda completa: devautos.github.io/onde-vai-passar', 800, y + 48, '#fff', 46, 'center');
 }

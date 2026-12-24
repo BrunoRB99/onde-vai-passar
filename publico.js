@@ -1,5 +1,5 @@
 // =================== PÁGINA PÚBLICA ===================
-const SITE = 'https://brunorb99.github.io/onde-vai-passar/';
+const SITE = 'https://devautos.github.io/onde-vai-passar/';
 const DURACAO_AOVIVO = 150 * 60000;      // 2h30
 const DURACAO_AGENDA = 120 * 60000;      // 2h
 
